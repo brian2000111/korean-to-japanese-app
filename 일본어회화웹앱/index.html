@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>일본어 회화 학습 - 영상으로 배우기</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --accent: #f472b6;
+    --accent-2: #60a5fa;
+    --good: #34d399;
+    --bad: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+    color: var(--text);
+    font-family: 'Pretendard', 'Noto Sans KR', 'Hiragino Sans', 'Yu Gothic', system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  header {
+    padding: 28px 24px 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  main { max-width: 920px; margin: 0 auto; padding: 24px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card h2 .badge {
+    background: var(--accent);
+    color: #1a0a14;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+  }
+  .upload-zone:hover, .upload-zone.drag {
+    border-color: var(--accent);
+    background: rgba(244, 114, 182, 0.05);
+  }
+  .upload-zone p { margin: 8px 0; color: var(--muted); }
+  .upload-zone strong { color: var(--text); display: block; font-size: 16px; margin-bottom: 6px; }
+  .upload-zone input[type=file] { display: none; }
+  .file-info { margin-top: 10px; font-size: 13px; color: var(--accent-2); }
+
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0f172a;
+    font-weight: 700;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button.primary:hover { transform: translateY(-1px); }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  button.secondary {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button.secondary:hover { border-color: var(--accent-2); }
+
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+  .progress {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--accent-2);
+  }
+  .progress.show { display: block; }
+  .progress .step { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .progress .step.done { color: var(--good); }
+  .progress .step.err  { color: var(--bad); }
+  .progress .step.cur::before {
+    content: ''; width: 10px; height: 10px;
+    border: 2px solid var(--accent-2); border-top-color: transparent;
+    border-radius: 50%; display: inline-block;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 문장 페어 (JA/KO) */
+  .pair {
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    margin-bottom: 10px;
+    border-left: 3px solid var(--accent-2);
+  }
+  .pair .ja {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-family: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', sans-serif;
+  }
+  .pair .ko { color: var(--muted); font-size: 14px; }
+  .pair .time { font-size: 11px; color: var(--accent-2); float: right; }
+
+  /* 어휘 표 */
+  table.vocab {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table.vocab th, table.vocab td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  table.vocab th {
+    background: var(--panel-2);
+    color: var(--accent-2);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  table.vocab td.word {
+    font-weight: 700;
+    font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  }
+  table.vocab td.reading { color: var(--muted); font-size: 13px; }
+  table.vocab td.pos {
+    font-size: 11px;
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 2px 6px;
+    display: inline-block;
+    color: var(--accent);
+  }
+
+  /* 퀴즈 */
+  .quiz-q {
+    padding: 16px;
+    background: var(--panel-2);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .quiz-q .qhead { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .quiz-q .qtype { font-size: 11px; color: var(--accent); background: var(--panel); padding: 2px 8px; border-radius: 4px; }
+  .quiz-q .qnum  { font-size: 12px; color: var(--muted); }
+  .quiz-q .qtext { font-size: 15px; margin-bottom: 12px; }
+  .opt {
+    display: block;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt:hover { border-color: var(--accent-2); }
+  .opt.selected { border-color: var(--accent); background: rgba(244,114,182,0.08); }
+  .opt.correct { border-color: var(--good); background: rgba(52,211,153,0.12); }
+  .opt.wrong   { border-color: var(--bad);  background: rgba(248,113,113,0.12); }
+  .opt input { display: none; }
+  .explain {
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(96,165,250,0.08);
+    border-left: 3px solid var(--accent-2);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    display: none;
+  }
+  .explain.show { display: block; }
+
+  .quiz-result {
+    padding: 18px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(244,114,182,0.15), rgba(96,165,250,0.15));
+    text-align: center;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .quiz-result.show { display: block; }
+  .quiz-result .score { font-size: 32px; font-weight: 800; color: var(--accent); }
+
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px; }
+  .err   { color: var(--bad);   font-size: 13px; padding: 10px; background: rgba(248,113,113,0.08); border-radius: 6px; margin-top: 10px; }
+
+  details summary { cursor: pointer; color: var(--accent-2); font-size: 13px; padding: 6px 0; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎌 일본어 회화 학습</h1>
+  <p>일본어 영상을 업로드하면 → 문장별 한국어 번역, 일상 어휘, 예문, 퀴즈까지 자동으로 만들어 드려요</p>
+</header>
+
+<main>
+  <!-- STEP 1: 업로드 -->
+  <section class="card">
+    <h2><span class="badge">1</span>일본어 영상/오디오 업로드</h2>
+    <label class="upload-zone" id="dropZone">
+      <strong>📁 파일을 클릭하거나 드래그해 올리세요</strong>
+      <p>지원: mp3, m4a, wav, mp4, mov, webm 등</p>
+      <p style="font-size:12px;color:var(--accent-2);">
+        ⚠️ Vercel 배포 시 파일 크기는 <b>4MB 이하</b>여야 합니다 (오디오 권장).<br>
+        긴 영상은 ffmpeg로 압축: <code>ffmpeg -i 영상.mp4 -vn -acodec libmp3lame -b:a 48k -ac 1 음성.mp3</code>
+      </p>
+      <input type="file" id="fileInput" accept="audio/*,video/*" />
+      <div class="file-info" id="fileInfo"></div>
+    </label>
+    <div class="row" style="margin-top:14px;">
+      <button class="primary" id="goBtn" disabled>전체 분석 시작</button>
+      <button class="secondary" id="resetBtn">초기화</button>
+      <span style="font-size:12px;color:var(--muted)">
+        업로드 → 전사 → 번역 → 어휘 → 예문 → 퀴즈 순서로 자동 진행됩니다.
+      </span>
+    </div>
+    <div class="progress" id="progress"></div>
+  </section>
+
+  <!-- STEP 2: 문장별 번역 -->
+  <section class="card" id="sentencesCard" style="display:none;">
+    <h2><span class="badge">2</span>문장별 번역 (일본어 / 한국어)</h2>
+    <div id="sentences"></div>
+  </section>
+
+  <!-- STEP 3: 어휘 -->
+  <section class="card" id="vocabCard" style="display:none;">
+    <h2><span class="badge">3</span>핵심 어휘 (일상 회화 우선)</h2>
+    <div id="vocab"></div>
+  </section>
+
+  <!-- STEP 4: 예문 -->
+  <section class="card" id="examplesCard" style="display:none;">
+    <h2><span class="badge">4</span>어휘를 사용한 일상 예문</h2>
+    <div id="examples"></div>
+  </section>
+
+  <!-- STEP 5: 퀴즈 -->
+  <section class="card" id="quizCard" style="display:none;">
+    <h2><span class="badge">5</span>퀴즈로 복습하기</h2>
+    <div class="quiz-result" id="quizResult"></div>
+    <div id="quiz"></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end;">
+      <button class="primary" id="submitQuizBtn">채점하기</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Powered by Whisper + Claude · Made for Korean learners of Japanese
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const API = ""; // 같은 호스트(Flask)에서 서빙되므로 비워둠
+
+let selectedFile = null;
+let state = {
+  text: "",
+  sentences: [],   // [{text, start, end}]
+  pairs: [],       // [{ja, ko}]
+  vocab: [],
+  examples: [],
+  quiz: [],
+  answers: {},     // {qIndex: optIndex}
+};
+
+// ----- 업로드 UI -----
+const dropZone = $("dropZone");
+const fileInput = $("fileInput");
+const fileInfo = $("fileInfo");
+const goBtn = $("goBtn");
+
+fileInput.addEventListener("change", (e) => setFile(e.target.files[0]));
+dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("drag");
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+function setFile(f) {
+  if (!f) return;
+  selectedFile = f;
+  const mb = (f.size / 1024 / 1024).toFixed(1);
+  const tooBig = f.size > 4.4 * 1024 * 1024;
+  fileInfo.innerHTML = `✓ ${f.name} (${mb} MB)` +
+    (tooBig ? ` <span style="color:var(--bad);">— 4MB 초과! 배포 환경에서는 실패할 수 있어요.</span>` : "");
+  goBtn.disabled = false;
+}
+
+$("resetBtn").addEventListener("click", () => location.reload());
+
+// ----- 진행 표시 -----
+const progress = $("progress");
+const steps = [
+  { key: "transcribe", label: "음성 전사 (Whisper)" },
+  { key: "translate",  label: "한국어 번역 (Claude)" },
+  { key: "vocab",      label: "어휘 추출 (Claude)" },
+  { key: "examples",   label: "예문 생성 (Claude)" },
+  { key: "quiz",       label: "퀴즈 생성 (Claude)" },
+];
+function renderProgress(currentKey, doneKeys, errKey, errMsg) {
+  progress.classList.add("show");
+  progress.innerHTML = steps.map(s => {
+    let cls = "step";
+    if (errKey === s.key) cls += " err";
+    else if (doneKeys.includes(s.key)) cls += " done";
+    else if (currentKey === s.key) cls += " cur";
+    const icon = doneKeys.includes(s.key) ? "✓ "
+               : (errKey === s.key ? "✗ " : "");
+    return `<div class="${cls}">${icon}${s.label}</div>`;
+  }).join("") + (errMsg ? `<div class="err">${errMsg}</div>` : "");
+}
+
+// ----- 메인 파이프라인 -----
+goBtn.addEventListener("click", async () => {
+  goBtn.disabled = true;
+  const done = [];
+  try {
+    // 1) Transcribe
+    renderProgress("transcribe", done);
+    const fd = new FormData();
+    fd.append("file", selectedFile);
+    const tRes = await fetch(`${API}/api/transcribe`, { method: "POST", body: fd });
+    const tJson = await tRes.json();
+    if (!tRes.ok) throw new Error(`전사: ${tJson.error || tRes.status}`);
+    state.text = tJson.text || "";
+    state.sentences = tJson.sentences || [];
+    if (!state.sentences.length) throw new Error("전사 결과가 비어 있습니다.");
+    done.push("transcribe");
+
+    // 2) Translate
+    renderProgress("translate", done);
+    const sentTexts = state.sentences.map(s => s.text);
+    const trRes = await fetch(`${API}/api/translate`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sentences: sentTexts }),
+    });
+    const trJson = await trRes.json();
+    if (!trRes.ok) throw new Error(`번역: ${trJson.error || trRes.status}`);
+    state.pairs = trJson.pairs || [];
+    renderSentences();
+    done.push("translate");
+
+    // 3) Vocab
+    renderProgress("vocab", done);
+    const vRes = await fetch(`${API}/api/vocab`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: state.text, limit: 25 }),
+    });
+    const vJson = await vRes.json();
+    if (!vRes.ok) throw new Error(`어휘: ${vJson.error || vRes.status}`);
+    state.vocab = vJson.vocab || [];
+    renderVocab();
+    done.push("vocab");
+
+    // 4) Examples
+    renderProgress("examples", done);
+    const eRes = await fetch(`${API}/api/examples`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vocab: state.vocab }),
+    });
+    const eJson = await eRes.json();
+    if (!eRes.ok) throw new Error(`예문: ${eJson.error || eRes.status}`);
+    state.examples = eJson.examples || [];
+    renderExamples();
+    done.push("examples");
+
+    // 5) Quiz
+    renderProgress("quiz", done);
+    const qRes = await fetch(`${API}/api/quiz`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: state.text, vocab: state.vocab, n: 8 }),
+    });
+    const qJson = await qRes.json();
+    if (!qRes.ok) throw new Error(`퀴즈: ${qJson.error || qRes.status}`);
+    state.quiz = qJson.quiz || [];
+    renderQuiz();
+    done.push("quiz");
+
+    renderProgress(null, done);
+    setTimeout(() => progress.classList.remove("show"), 1500);
+  } catch (e) {
+    const last = steps.find(s => !done.includes(s.key))?.key;
+    renderProgress(null, done, last, e.message);
+    goBtn.disabled = false;
+  }
+});
+
+// ----- 렌더링 -----
+function fmtTime(sec) {
+  if (sec == null) return "";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2,"0")}`;
+}
+function renderSentences() {
+  $("sentencesCard").style.display = "block";
+  const host = $("sentences");
+  if (!state.pairs.length) { host.innerHTML = '<div class="empty">결과 없음</div>'; return; }
+  host.innerHTML = state.pairs.map((p, i) => {
+    const seg = state.sentences[i];
+    const t = seg ? fmtTime(seg.start) : "";
+    return `
+      <div class="pair">
+        <div class="ja">${escapeHtml(p.ja || (seg ? seg.text : ""))}<span class="time">${t}</span></div>
+        <div class="ko">${escapeHtml(p.ko || "")}</div>
+      </div>`;
+  }).join("");
+}
+function renderVocab() {
+  $("vocabCard").style.display = "block";
+  const host = $("vocab");
+  if (!state.vocab.length) { host.innerHTML = '<div class="empty">어휘 없음</div>'; return; }
+  host.innerHTML = `
+    <table class="vocab">
+      <thead><tr>
+        <th>단어</th><th>읽기</th><th>품사</th><th>한국어 뜻</th><th>비고</th>
+      </tr></thead>
+      <tbody>
+        ${state.vocab.map(v => `
+          <tr>
+            <td class="word">${escapeHtml(v.word||"")}</td>
+            <td class="reading">${escapeHtml(v.reading||"")}</td>
+            <td><span class="pos">${escapeHtml(v.pos||"")}</span></td>
+            <td>${escapeHtml(v.meaning_ko||"")}</td>
+            <td style="font-size:12px;color:var(--muted)">${escapeHtml(v.frequency_note||"")}</td>
+          </tr>`).join("")}
+      </tbody>
+    </table>`;
+}
+function renderExamples() {
+  $("examplesCard").style.display = "block";
+  const host = $("examples");
+  if (!state.examples.length) { host.innerHTML = '<div class="empty">예문 없음</div>'; return; }
+  host.innerHTML = state.examples.map(ex => `
+    <div class="pair" style="border-left-color:var(--accent)">
+      <div class="ja">${escapeHtml(ex.ja||"")}</div>
+      <div class="ko">${escapeHtml(ex.ko||"")}</div>
+      ${(ex.used_words||[]).length ? `<div style="font-size:11px;color:var(--accent-2);margin-top:6px;">사용 단어: ${(ex.used_words||[]).map(escapeHtml).join(", ")}</div>` : ""}
+    </div>`).join("");
+}
+function renderQuiz() {
+  $("quizCard").style.display = "block";
+  state.answers = {};
+  const host = $("quiz");
+  if (!state.quiz.length) { host.innerHTML = '<div class="empty">퀴즈 없음</div>'; return; }
+  const typeLabel = { meaning:"단어 뜻", fill_blank:"빈칸 채우기", translation:"문장 번역" };
+  host.innerHTML = state.quiz.map((q, qi) => `
+    <div class="quiz-q" data-qi="${qi}">
+      <div class="qhead">
+        <span class="qtype">${typeLabel[q.type] || q.type || "문제"}</span>
+        <span class="qnum">${qi+1} / ${state.quiz.length}</span>
+      </div>
+      <div class="qtext">${escapeHtml(q.question||"")}</div>
+      ${(q.options||[]).map((opt, oi) => `
+        <label class="opt" data-qi="${qi}" data-oi="${oi}">
+          <input type="radio" name="q${qi}" value="${oi}" />
+          <span>${String.fromCharCode(65+oi)}. ${escapeHtml(opt)}</span>
+        </label>`).join("")}
+      <div class="explain" id="exp${qi}"></div>
+    </div>`).join("");
+  host.querySelectorAll(".opt").forEach(el => {
+    el.addEventListener("click", () => {
+      const qi = +el.dataset.qi, oi = +el.dataset.oi;
+      state.answers[qi] = oi;
+      el.parentElement.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+      el.classList.add("selected");
+    });
+  });
+  $("quizResult").classList.remove("show");
+}
+
+$("submitQuizBtn").addEventListener("click", () => {
+  let correct = 0;
+  state.quiz.forEach((q, qi) => {
+    const chosen = state.answers[qi];
+    const right = q.answer_index;
+    const opts = document.querySelectorAll(`.opt[data-qi="${qi}"]`);
+    opts.forEach((el, oi) => {
+      el.classList.remove("correct", "wrong");
+      if (oi === right) el.classList.add("correct");
+      else if (oi === chosen) el.classList.add("wrong");
+    });
+    if (chosen === right) correct++;
+    const exp = $(`exp${qi}`);
+    if (q.explanation) {
+      exp.textContent = `💡 ${q.explanation}`;
+      exp.classList.add("show");
+    }
+  });
+  const total = state.quiz.length;
+  const pct = Math.round((correct / total) * 100);
+  $("quizResult").innerHTML = `
+    <div>점수</div>
+    <div class="score">${correct} / ${total}</div>
+    <div style="color:var(--muted);font-size:13px;">정답률 ${pct}%</div>`;
+  $("quizResult").classList.add("show");
+  $("quizResult").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[m]));
+}
+</script>
+</body>
+</html>
